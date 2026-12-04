@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CineKotha – আপলোড</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f4;--surface:#ffffff;--ink:#14272b;--muted:#5a6d70;--line:#cfdad9;--accent:#0f6b73;--accent-ink:#ffffff;--ok:#1d7a46;--err:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b1e;--surface:#162a2e;--ink:#e6f0ef;--muted:#93a9ab;--line:#2a4448;--accent:#4fc3cc;--accent-ink:#06232620;--ok:#6fd49a;--err:#ff8a80}}
+:root[data-theme="dark"]{--bg:#0e1b1e;--surface:#162a2e;--ink:#e6f0ef;--muted:#93a9ab;--line:#2a4448;--accent:#4fc3cc;--accent-ink:#062326;--ok:#6fd49a;--err:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",sans-serif;line-height:1.6}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{font-size:1.05rem;margin:0 0 2px}
+.hint{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.tag{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:6px;color:var(--muted);font-weight:400}
+.drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:22px 12px;text-align:center;cursor:pointer;color:var(--muted)}
+.drop:hover,.drop:focus-within,.drop.over{border-color:var(--accent);color:var(--ink)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.info{display:none}
+.has .info{display:block}
+.has .drop{display:none}
+.meta{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.name{font-weight:500;word-break:break-all}
+.size{color:var(--muted);font-size:.9rem}
+.strip{background:#0b1416;border-radius:8px;padding:10px 0;position:relative}
+.strip::before,.strip::after{content:"";position:absolute;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#3a5256 0 10px,transparent 10px 20px)}
+.strip::before{top:2px}.strip::after{bottom:2px}
+video{display:block;width:100%;max-height:340px;background:#000}
+audio{width:100%}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 14px}
+button:hover{border-color:var(--accent)}
+button:focus-visible,.drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.err{color:var(--err);font-size:.9rem;margin:8px 0 0;min-height:1.2em}
+.status{margin-top:8px;padding:14px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.status.ready{border-color:var(--ok)}
+.status b{color:var(--ok)}
+.run{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:500}
+.run:disabled{opacity:.45;cursor:not-allowed}
+.ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+canvas#a-wave{display:block;width:100%;height:90px;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+.segs{list-style:none;margin:12px 0 0;padding:0}
+.segs li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.segs .t{color:var(--muted);font-size:.9rem}
+.note{color:var(--muted);font-size:.85rem;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}
+.grid figure{margin:0}
+.grid img{width:100%;border-radius:6px;display:block;background:#000;aspect-ratio:16/9}
+.grid figcaption{font-size:.8rem;color:var(--muted);line-height:1.4}
+.grid figcaption b{color:var(--ink)}
+progress{width:100%;margin-top:8px;accent-color:var(--accent)}
+select{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.tl{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-top:10px}
+.tl div{height:100%;background:var(--accent);border-left:1px solid var(--surface)}
+.tl div.alt{opacity:.5}
+.tl div:first-child{border-left:0}
+</style>
+</head>
+<body>
+<main>
+<h1>CineKotha</h1>
+<p class="sub">ধাপ ১: ফাইল আপলোড। ফাইল আপনার ফোন বা কম্পিউটারেই থাকে, কোথাও পাঠানো হয় না।</p>
+
+<section class="card" id="c-video">
+<h2>মুভি ভিডিও <span class="tag">দরকার</span></h2>
+<p class="hint">MP4 ফাইল বেছে নিন।</p>
+<label class="drop" id="d-video"><input type="file" id="f-video" accept="video/mp4,.mp4">এখানে চাপ দিন বা MP4 ফাইল ছেড়ে দিন</label>
+<div class="info">
+<div class="meta"><div><div class="name" id="n-video"></div><div class="size" id="s-video"></div></div><button type="button" data-clear="video">ভিডিও বদলান</button></div>
+<div class="strip"><video id="p-video" controls playsinline preload="metadata"></video></div>
+</div>
+<p class="err" id="e-video" role="alert"></p>
+</section>
+
+<section class="card" id="c-voice">
+<h2>বাংলা Voiceover <span class="tag">দরকার</span></h2>
+<p class="hint">MP3 ফাইল বেছে নিন।</p>
+<label class="drop" id="d-voice"><input type="file" id="f-voice" accept="audio/mpeg,.mp3">এখানে চাপ দিন বা MP3 ফাইল ছেড়ে দিন</label>
+<div class="info">
+<div class="meta"><div><div class="name" id="n-voice"></div><div class="size" id="s-voice"></div></div><button type="button" data-clear="voice">Voiceover বদলান</button></div>
+<audio id="p-voice" controls preload="metadata"></audio>
+</div>
+<p class="err" id="e-voice" role="alert"></p>
+</section>
+
+<section class="card" id="c-music">
+<h2>Background Music <span class="tag">ঐচ্ছিক</span></h2>
+<p class="hint">না দিলেও চলবে। MP3 ফাইল বেছে নিন।</p>
+<label class="drop" id="d-music"><input type="file" id="f-music" accept="audio/mpeg,.mp3">এখানে চাপ দিন বা MP3 ফাইল ছেড়ে দিন</label>
+<div class="info">
+<div class="meta"><div><div class="name" id="n-music"></div><div class="size" id="s-music"></div></div><button type="button" data-clear="music">Music বদলান</button></div>
+<audio id="p-music" controls preload="metadata"></audio>
+</div>
+<p class="err" id="e-music" role="alert"></p>
+</section>
+
+<section class="card" id="c-analyze">
+<h2>Voiceover বিশ্লেষণ</h2>
+<p class="hint">কথার ফাঁকে ফাঁকে বিরতি দেখে Voiceover-কে বাক্যে ভাগ করে আর প্রতিটির শুরু ও শেষের সময় বের করে।</p>
+<div class="ctl"><button type="button" class="run" id="a-run" disabled>বিশ্লেষণ করুন</button>
+<label for="a-pause">বাক্যের মাঝের বিরতি: <b id="a-pv">০.৫০</b> সেকেন্ড</label>
+<input type="range" id="a-pause" min="0.25" max="1.2" step="0.05" value="0.5"></div>
+<p class="err" id="a-msg" role="alert"></p>
+<canvas id="a-wave" aria-label="Voiceover তরঙ্গ"></canvas>
+<div id="a-sum" class="hint" style="margin-top:10px"></div>
+<ul class="segs" id="a-out"></ul>
+<p class="note">এটা বিরতি দেখে ভাগ করে, কথার অর্থ বা লেখা বোঝে না। ভাগ ঠিক না হলে স্লাইডার সরিয়ে দেখুন: কম বিরতি দিলে বেশি টুকরো হয়, বেশি দিলে কম।</p>
+</section>
+
+<section class="card" id="c-scene">
+<h2>দৃশ্য খোঁজা</h2>
+<p class="hint">মুভির দৃশ্য যেখানে বদলায় সেই জায়গাগুলো খুঁজে প্রতিটি দৃশ্যের ছবি আর সময় বের করে।</p>
+<div class="ctl"><button type="button" class="run" id="s-run" disabled>দৃশ্য খুঁজুন</button>
+<button type="button" id="s-stop" hidden>বন্ধ করুন</button>
+<label for="s-int">প্রতি</label>
+<select id="s-int"><option value="0.5">০.৫ সেকেন্ডে</option><option value="1" selected>১ সেকেন্ডে</option><option value="2">২ সেকেন্ডে</option></select>
+<span>একবার দেখব</span></div>
+<progress id="s-bar" value="0" max="1" style="display:none"></progress>
+<p class="err" id="s-msg" role="alert"></p>
+<div class="ctl"><label for="s-thr">পরিবর্তনের সংবেদনশীলতা: <b id="s-tv">২৮</b></label>
+<input type="range" id="s-thr" min="10" max="70" step="1" value="28"></div>
+<div id="s-sum" class="hint"></div>
+<div class="grid" id="s-out"></div>
+<p class="note">দৃশ্য বেশি ভেঙে গেলে স্লাইডার ডানে সরান, কম পেলে বামে। ছোট ক্লিপ দিয়ে আগে পরীক্ষা করুন, কারণ লম্বা মুভিতে এটা অনেক সময় নেয় আর ফোন গরম হতে পারে। পেজ খোলা রাখুন।</p>
+</section>
+
+<section class="card" id="c-tl">
+<h2>টাইমলাইন ও প্রিভিউ</h2>
+<p class="hint">প্রতিটি বাক্যের সময়ের সঙ্গে মিলিয়ে মুভির দৃশ্য সাজায়, কালো দৃশ্য বাদ দেয়, আর পেজেই প্রিভিউ দেখায়। আগে দুটো অংশের কাজ শেষ করুন: Voiceover বিশ্লেষণ আর দৃশ্য খোঁজা।</p>
+<div class="ctl"><button type="button" class="run" id="t-run" disabled>টাইমলাইন বানান</button>
+<button type="button" id="t-play" disabled>প্রিভিউ চালান</button></div>
+<p class="err" id="t-msg" role="alert"></p>
+<div class="strip"><video id="t-video" class="pv" muted playsinline style="background:#000"></video></div>
+<div class="tl" id="t-bar" aria-label="টাইমলাইন"></div>
+<div id="t-sum" class="hint" style="margin-top:10px"></div>
+<ul class="segs" id="t-out"></ul>
+<p class="note">দৃশ্য বাছাই হয় মুভির ক্রম আর দৈর্ঘ্য দেখে, কথার অর্থ বুঝে নয়। প্রিভিউতে দৃশ্য বদলানোর সময় সামান্য আটকাতে পারে, Export-এ এটা থাকবে না।</p>
+</section>
+
+<section class="card" id="c-ex">
+<h2>MP4 Export</h2>
+<p class="hint">টাইমলাইন থেকে ডাউনলোড করার মতো ভিডিও বানায়: 16:9, মুভির দৃশ্য, Voiceover আর Background Music সহ। আগে “টাইমলাইন বানান” চাপুন।</p>
+<div class="ctl"><label for="x-res">মান:</label>
+<select id="x-res"><option value="720" selected>720p</option><option value="1080">1080p (ফোনে ধীর হতে পারে)</option></select>
+<label><input type="checkbox" id="x-zoom" checked> হালকা Zoom ইফেক্ট</label></div>
+<div class="ctl"><button type="button" class="run" id="x-run" disabled>Export শুরু করুন</button>
+<button type="button" id="x-stop" hidden>বাতিল করুন</button>
+<button type="button" class="run" id="x-save" hidden>ডাউনলোড</button></div>
+<progress id="x-bar" value="0" max="1" style="display:none"></progress>
+<div id="x-sum" class="hint" style="margin-top:8px" aria-live="polite"></div>
+<p class="err" id="x-msg" role="alert"></p>
+<p class="note">Export <b>আসল সময়ে</b> চলে, মানে ২ মিনিটের ভিডিও বানাতে প্রায় ২ মিনিট লাগবে। তখন পেজ খোলা আর স্ক্রিন চালু রাখুন, অন্য ট্যাবে যাবেন না। Chrome-এ সাধারণত MP4 হয়, অন্য ব্রাউজারে WebM হতে পারে। দৃশ্য বদলানোর সময় সামান্য ফ্রেম আটকাতে পারে।</p>
+</section>
+
+<div class="status" id="status" aria-live="polite">মুভি আর Voiceover দুটোই দিন, তারপর পরের ধাপে যাওয়া যাবে।</div>
+</main>
+
+<script>
+(function(){
+  var cfg = {
+    video:{ext:/\.mp4$/i, type:/^video\//, label:"MP4 ভিডিও"},
+    voice:{ext:/\.mp3$/i, type:/^audio\//, label:"MP3 অডিও"},
+    music:{ext:/\.mp3$/i, type:/^audio\//, label:"MP3 অডিও"}
+  };
+  var state = {video:null, voice:null, music:null};
+  var urls = {};
+
+  function fmtSize(b){
+    if(b >= 1073741824) return (b/1073741824).toFixed(2)+" GB";
+    if(b >= 1048576) return (b/1048576).toFixed(1)+" MB";
+    return Math.max(1, Math.round(b/1024))+" KB";
+  }
+  function fmtTime(s){
+    if(!isFinite(s)) return "";
+    var m = Math.floor(s/60), r = Math.round(s%60);
+    return m+" মিনিট "+r+" সেকেন্ড";
+  }
+  function $(id){ return document.getElementById(id); }
+
+  function clear(kind){
+    if(urls[kind]){ try{ URL.revokeObjectURL(urls[kind]); }catch(e){} urls[kind] = null; }
+    var p = $("p-"+kind);
+    p.pause(); p.removeAttribute("src"); p.load();
+    state[kind] = null;
+    $("c-"+kind).classList.remove("has");
+    $("f-"+kind).value = "";
+    $("e-"+kind).textContent = "";
+    update();
+  }
+
+  function setFile(kind, file){
+    var c = cfg[kind], err = $("e-"+kind);
+    err.textContent = "";
+    if(!file) return;
+    if(!(c.ext.test(file.name) || c.type.test(file.type))){
+      err.textContent = "এটা "+c.label+" নয়। অনুগ্রহ করে সঠিক ফাইল বেছে নিন।";
+      $("f-"+kind).value = "";
+      return;
+    }
+    if(urls[kind]){ try{ URL.revokeObjectURL(urls[kind]); }catch(e){} }
+    urls[kind] = URL.createObjectURL(file);
+    state[kind] = file;
+    var p = $("p-"+kind);
+    p.src = urls[kind];
+    $("n-"+kind).textContent = file.name;
+    $("s-"+kind).textContent = fmtSize(file.size);
+    p.onloadedmetadata = function(){
+      $("s-"+kind).textContent = fmtSize(file.size)+" · "+fmtTime(p.duration);
+    };
+    p.onerror = function(){
+      err.textContent = "ফাইলটি চালানো যাচ্ছে না। ফাইল নষ্ট হতে পারে, অন্য ফাইল চেষ্টা করুন।";
+    };
+    $("c-"+kind).classList.add("has");
+    update();
+  }
+
+  function update(){
+    if(window.__ckSync) window.__ckSync();
+    var st = $("status");
+    if(state.video && state.voice){
+      st.className = "status ready";
+      st.innerHTML = "<b>প্রস্তুত।</b> মুভি আর Voiceover পাওয়া গেছে"+(state.music ? ", সঙ্গে Background Music-ও আছে।" : "। Background Music ছাড়াই চলবে।")+" পরের ধাপের জন্য আমাকে জানান।";
+    } else {
+      st.className = "status";
+      var miss = [];
+      if(!state.video) miss.push("মুভি");
+      if(!state.voice) miss.push("Voiceover");
+      st.textContent = miss.join(" আর ")+" এখনো বাকি।";
+    }
+  }
+
+  Object.keys(cfg).forEach(function(kind){
+    var input = $("f-"+kind), drop = $("d-"+kind);
+    input.addEventListener("change", function(){ setFile(kind, input.files[0]); });
+    ["dragenter","dragover"].forEach(function(ev){
+      drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
+    });
+    ["dragleave","drop"].forEach(function(ev){
+      drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
+    });
+    drop.addEventListener("drop", function(e){
+      var f = e.dataTransfer && e.dataTransfer.files[0];
+      if(f) setFile(kind, f);
+    });
+  });
+  document.querySelectorAll("[data-clear]").forEach(function(b){
+    b.addEventListener("click", function(){ clear(b.getAttribute("data-clear")); });
+  });
+  /* ---- Voiceover analysis ---- */
+  var A = {rms:null, hop:0.02, dur:0, file:null, segs:[]};
+  var btn=$("a-run"), slider=$("a-pause"), out=$("a-out"), cv=$("a-wave"), msg=$("a-msg"), sum=$("a-sum");
+  function bn(x){ return String(x).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯".charAt(+d);}); }
+  function tm(s){ var m=Math.floor(s/60), r=(s-m*60).toFixed(1); if(r.length<4) r="0"+r; return bn(m+":"+r); }
+  window.__ckSync=function(){
+    btn.disabled=!state.voice;
+    if(A.file!==state.voice){ A.file=null; A.rms=null; A.segs=[]; out.innerHTML=""; sum.textContent=""; draw(); }
+  };
+  btn.addEventListener("click", async function(){
+    var f=state.voice; if(!f) return;
+    btn.disabled=true; msg.textContent="অডিও পড়া হচ্ছে…";
+    try{
+      var buf=await f.arrayBuffer();
+      var Ctx=window.AudioContext||window.webkitAudioContext;
+      var ctx=new Ctx();
+      var ab=await new Promise(function(res,rej){ ctx.decodeAudioData(buf,res,rej); });
+      try{ ctx.close(); }catch(e){}
+      var ch=ab.getChannelData(0), n=Math.floor(ab.sampleRate*A.hop), cnt=Math.floor(ch.length/n), r=new Float32Array(cnt);
+      for(var i=0;i<cnt;i++){ var s=0,o=i*n; for(var j=0;j<n;j++){ var v=ch[o+j]; s+=v*v; } r[i]=Math.sqrt(s/n); }
+      A.rms=r; A.dur=ab.duration; A.file=f; msg.textContent="";
+      segment();
+    }catch(e){ msg.textContent="অডিও বিশ্লেষণ করা যায়নি। অন্য একটি MP3 ফাইল দিয়ে চেষ্টা করুন।"; }
+    btn.disabled=!state.voice;
+  });
+  slider.addEventListener("input", function(){ $("a-pv").textContent=bn(parseFloat(slider.value).toFixed(2)); segment(); });
+
+  function segment(){
+    if(!A.rms) return;
+    var r=A.rms, h=A.hop, need=Math.ceil(parseFloat(slider.value)/h);
+    var sorted=Array.prototype.slice.call(r).sort(function(a,b){return a-b;});
+    var lo=sorted[Math.floor(sorted.length*0.1)], hi=sorted[Math.floor(sorted.length*0.9)];
+    var thr=lo+(hi-lo)*0.12, segs=[], start=-1, quiet=0, last=0;
+    for(var i=0;i<r.length;i++){
+      if(r[i]>thr){ if(start<0) start=i; quiet=0; last=i; }
+      else if(start>=0){ quiet++; if(quiet>=need){ segs.push([start*h,(last+1)*h]); start=-1; quiet=0; } }
+    }
+    if(start>=0) segs.push([start*h,(last+1)*h]);
+    var merged=[];
+    segs.forEach(function(g){
+      var s=Math.max(0,g[0]-0.08), e=Math.min(A.dur,g[1]+0.12);
+      if(merged.length && (e-s)<0.5) merged[merged.length-1][1]=e; else merged.push([s,e]);
+    });
+    A.segs=merged; render();
+  }
+
+  function play(s,e){
+    var a=$("p-voice"); a.currentTime=s; a.play();
+    a.ontimeupdate=function(){ if(a.currentTime>=e){ a.pause(); } };
+    a.onpause=function(){ a.ontimeupdate=null; a.onpause=null; };
+  }
+
+  function render(){
+    out.innerHTML="";
+    sum.textContent=A.segs.length ? bn(A.segs.length)+"টি বাক্য পাওয়া গেছে। মোট দৈর্ঘ্য "+tm(A.dur)+"।" : "কোনো কথা পাওয়া যায়নি। অডিও ফাঁকা বা খুব নিচু হতে পারে।";
+    A.segs.forEach(function(g,i){
+      var li=document.createElement("li"), l=document.createElement("div"), b=document.createElement("button");
+      l.innerHTML="<b>বাক্য "+bn(i+1)+"</b><div class=\"t\">"+tm(g[0])+" থেকে "+tm(g[1])+" ("+bn((g[1]-g[0]).toFixed(1))+" সেকেন্ড)</div>";
+      b.type="button"; b.textContent="শুনুন";
+      b.addEventListener("click", function(){ play(g[0],g[1]); });
+      li.appendChild(l); li.appendChild(b); out.appendChild(li);
+    });
+    draw();
+  }
+
+  function draw(){
+    var dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+    cv.width=Math.max(1,Math.floor(w*dpr)); cv.height=Math.max(1,Math.floor(h*dpr));
+    var c=cv.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+    if(!A.rms) return;
+    var cs=getComputedStyle(document.documentElement), accent=cs.getPropertyValue("--accent").trim()||"#0f6b73", muted=cs.getPropertyValue("--muted").trim()||"#888";
+    var mx=0; for(var k=0;k<A.rms.length;k++) if(A.rms[k]>mx) mx=A.rms[k];
+    if(!mx) return;
+    c.globalAlpha=0.18; c.fillStyle=accent;
+    A.segs.forEach(function(g){ c.fillRect(g[0]/A.dur*w,0,(g[1]-g[0])/A.dur*w,h); });
+    c.globalAlpha=1; c.fillStyle=muted;
+    for(var x=0;x<w;x++){
+      var a=Math.floor(x/w*A.rms.length), b=Math.max(a+1,Math.floor((x+1)/w*A.rms.length)), p=0;
+      for(var q=a;q<b&&q<A.rms.length;q++) if(A.rms[q]>p) p=A.rms[q];
+      var bh=Math.max(1,p/mx*(h-8)); c.fillRect(x,(h-bh)/2,1,bh);
+    }
+    c.fillStyle=accent;
+    A.segs.forEach(function(g){ c.fillRect(g[0]/A.dur*w,0,2,h); });
+  }
+  window.addEventListener("resize", draw);
+  /* ---- Scene detection ---- */
+  var S={diffs:null,times:[],thumbs:[],file:null,run:0,dur:0,scenes:[],running:false};
+  var sBtn=$("s-run"), sStop=$("s-stop"), sInt=$("s-int"), sThr=$("s-thr"), sMsg=$("s-msg"), sOut=$("s-out"), sSum=$("s-sum"), sBar=$("s-bar");
+  var prevSync=window.__ckSync;
+  window.__ckSync=function(){
+    prevSync();
+    if(S.file!==state.video){ S.run++; S.running=false; S.file=null; S.diffs=null; S.scenes=[]; sOut.innerHTML=""; sSum.textContent=""; sMsg.textContent=""; sBar.style.display="none"; sStop.hidden=true; }
+    sBtn.disabled=!state.video || S.running;
+  };
+  function seek(v,t){
+    return new Promise(function(res){
+      var done=false;
+      function f(){ if(done) return; done=true; v.removeEventListener("seeked",f); res(); }
+      if(Math.abs(v.currentTime-t)<0.001 && v.readyState>=2){ res(); return; }
+      v.addEventListener("seeked",f); v.currentTime=t; setTimeout(f,4000);
+    });
+  }
+  function finish(){ S.running=false; sStop.hidden=true; sBar.style.display="none"; sBtn.disabled=!state.video; }
+  sStop.addEventListener("click", function(){ S.run++; finish(); sMsg.textContent="বন্ধ করা হয়েছে। আবার শুরু করতে \"দৃশ্য খুঁজুন\" চাপুন।"; });
+  sBtn.addEventListener("click", async function(){
+    var f=state.video; if(!f) return;
+    var id=++S.run; S.file=f; S.running=true; S.diffs=null;
+    sBtn.disabled=true; sStop.hidden=false; sMsg.textContent=""; sOut.innerHTML=""; sSum.textContent="ভিডিও পড়া হচ্ছে…";
+    var v=document.createElement("video"); v.muted=true; v.preload="auto"; v.playsInline=true; v.src=urls.video;
+    try{
+      await new Promise(function(res,rej){ v.onloadeddata=res; v.onerror=function(){ rej(new Error("load")); }; });
+      var dur=v.duration, step=parseFloat(sInt.value);
+      var c=document.createElement("canvas"); c.width=32; c.height=18; var x=c.getContext("2d",{willReadFrequently:true});
+      var tc=document.createElement("canvas"); tc.width=96; tc.height=54; var tx=tc.getContext("2d");
+      var diffs=[], times=[], thumbs=[], lums=[], prev=null;
+      sBar.max=dur; sBar.value=0; sBar.style.display="block";
+      for(var t=0;t<dur;t+=step){
+        if(S.run!==id) return;
+        await seek(v,t);
+        x.drawImage(v,0,0,32,18);
+        var d=x.getImageData(0,0,32,18).data, diff=0;
+        if(prev){ var s=0; for(var i=0;i<d.length;i+=4){ s+=Math.abs(d[i]-prev[i])+Math.abs(d[i+1]-prev[i+1])+Math.abs(d[i+2]-prev[i+2]); } diff=s/(d.length/4*3); }
+        var ls=0; for(var qq=0;qq<d.length;qq+=4) ls+=(d[qq]+d[qq+1]+d[qq+2])/3; lums.push(ls/(d.length/4));
+        prev=d; tx.drawImage(v,0,0,96,54);
+        diffs.push(diff); times.push(t); thumbs.push(tc.toDataURL("image/jpeg",0.6));
+        sBar.value=t; sSum.textContent="দেখা হয়েছে "+tm(t)+" / "+tm(dur);
+      }
+      if(S.run!==id) return;
+      S.diffs=diffs; S.times=times; S.thumbs=thumbs; S.lum=lums; S.dur=dur;
+      detect();
+    }catch(e){
+      if(S.run===id){ sMsg.textContent="ভিডিও থেকে ছবি পড়া যায়নি। ফাইল বদলে বা ছোট MP4 দিয়ে চেষ্টা করুন।"; sSum.textContent=""; }
+    }finally{
+      if(S.run===id) finish();
+      v.removeAttribute("src"); v.load();
+    }
+  });
+  sThr.addEventListener("input", function(){ $("s-tv").textContent=bn(sThr.value); detect(); });
+  function detect(){
+    if(!S.diffs) return;
+    var thr=parseFloat(sThr.value), sc=[{t:0,i:0}], lastT=0;
+    for(var i=1;i<S.diffs.length;i++){
+      if(S.diffs[i]>thr && S.times[i]-lastT>=1){ sc.push({t:S.times[i],i:i}); lastT=S.times[i]; }
+    }
+    sc.forEach(function(g,k){ g.e = k+1<sc.length ? sc[k+1].t : S.dur; });
+    S.scenes=sc; renderScenes();
+  }
+  function renderScenes(){
+    sOut.innerHTML="";
+    var max=200, n=S.scenes.length;
+    sSum.textContent=bn(n)+"টি দৃশ্য পাওয়া গেছে।"+(n>max?" প্রথম "+bn(max)+"টির ছবি দেখানো হলো, সময় সবগুলোর সংরক্ষিত আছে।":"");
+    S.scenes.slice(0,max).forEach(function(g,k){
+      var fig=document.createElement("figure"), im=document.createElement("img"), cap=document.createElement("figcaption");
+      im.src=S.thumbs[g.i]; im.alt="দৃশ্য "+bn(k+1);
+      cap.innerHTML="<b>দৃশ্য "+bn(k+1)+"</b><br>"+tm(g.t)+" – "+tm(g.e);
+      fig.appendChild(im); fig.appendChild(cap); sOut.appendChild(fig);
+    });
+  }
+  /* ---- Timeline + preview ---- */
+  var T={clips:[],playing:false,raf:0,idx:-1,v:null,a:null};
+  var tBtn=$("t-run"), tPlay=$("t-play"), tMsg=$("t-msg"), tBar=$("t-bar"), tOut=$("t-out"), tSum=$("t-sum"), tVid=$("t-video");
+  var vo=null, mu=null;
+  var prevSync2=window.__ckSync;
+  window.__ckSync=function(){
+    prevSync2();
+    if(T.v!==state.video || T.a!==state.voice){ stopPrev(); T.clips=[]; T.v=null; T.a=null; tBar.innerHTML=""; tOut.innerHTML=""; tSum.textContent=""; tMsg.textContent=""; tPlay.disabled=true; }
+    tBtn.disabled=!(state.video && state.voice);
+  };
+  tBtn.addEventListener("click", function(){
+    tMsg.textContent=""; stopPrev();
+    if(!A.segs.length){ tMsg.textContent="আগে “বিশ্লেষণ করুন” চাপুন।"; return; }
+    if(!S.scenes.length){ tMsg.textContent="আগে “দৃশ্য খুঁজুন” চাপুন।"; return; }
+    var use=S.scenes.filter(function(g){ return (g.e-g.t)-0.1>=0.7 && (S.lum ? S.lum[g.i]>=12 : true); });
+    if(!use.length){ tMsg.textContent="ব্যবহারযোগ্য দৃশ্য পাওয়া যায়নি। দৃশ্যের সংবেদনশীলতার স্লাইডার ডানে সরিয়ে আবার চেষ্টা করুন।"; return; }
+    var clips=[], cur=0;
+    A.segs.forEach(function(g,k){
+      var a=k===0?0:g[0], b=k+1<A.segs.length?A.segs[k+1][0]:A.dur, t=a;
+      while(t<b-0.01){
+        var sc=use[cur%use.length]; cur++;
+        var avail=sc.e-sc.t-0.1, len=Math.min(avail,4,b-t);
+        if(b-t-len<0.8 && avail>=b-t) len=b-t;
+        clips.push({k:k,o:t,d:len,s:sc.t+0.1,n:S.scenes.indexOf(sc)+1});
+        t+=len;
+      }
+    });
+    T.clips=clips; T.v=state.video; T.a=state.voice; tPlay.disabled=false;
+    tBar.innerHTML=""; tOut.innerHTML="";
+    clips.forEach(function(c){
+      var d=document.createElement("div"); d.style.width=(c.d/A.dur*100)+"%"; if(c.k%2) d.className="alt";
+      d.title="বাক্য "+bn(c.k+1)+", দৃশ্য "+bn(c.n); tBar.appendChild(d);
+      var li=document.createElement("li");
+      li.innerHTML="<div><b>বাক্য "+bn(c.k+1)+"</b><div class=\"t\">সময় "+tm(c.o)+" – "+tm(c.o+c.d)+"</div></div><div class=\"t\">মুভির দৃশ্য "+bn(c.n)+" ("+tm(c.s)+" থেকে)</div>";
+      tOut.appendChild(li);
+    });
+    tSum.textContent=bn(clips.length)+"টি ক্লিপ সাজানো হয়েছে।"+(clips.length>use.length?" দৃশ্য কম পড়ায় কিছু দৃশ্য আবার ব্যবহার হয়েছে।":"")+(S.lum?"":" কালো দৃশ্য বাদ দিতে দৃশ্য খুঁজুন আবার চালান।");
+  });
+  function stopPrev(){
+    T.playing=false; cancelAnimationFrame(T.raf);
+    if(vo) vo.pause(); if(mu) mu.pause(); tVid.pause();
+    tPlay.textContent="প্রিভিউ চালান";
+  }
+  tPlay.addEventListener("click", function(){
+    if(T.playing){ stopPrev(); return; }
+    if(!T.clips.length || !urls.video || !urls.voice) return;
+    vo=new Audio(urls.voice); mu=null;
+    if(state.music && urls.music){ mu=new Audio(urls.music); mu.loop=true; mu.volume=0.3; }
+    tVid.src=urls.video; tVid.muted=true; T.idx=-1; T.playing=true; tPlay.textContent="থামান";
+    vo.onended=stopPrev;
+    var p=vo.play(); if(p&&p.catch) p.catch(function(){ stopPrev(); tMsg.textContent="প্রিভিউ চালানো যাচ্ছে না। আবার চাপুন।"; });
+    if(mu){ var q=mu.play(); if(q&&q.catch) q.catch(function(){}); }
+    tick();
+  });
+  function tick(){
+    if(!T.playing) return;
+    var t=vo.currentTime, i=T.clips.length-1;
+    for(var j=0;j<T.clips.length;j++){ if(t>=T.clips[j].o && t<T.clips[j].o+T.clips[j].d){ i=j; break; } }
+    var c=T.clips[i], want=c.s+Math.min(Math.max(t-c.o,0),c.d);
+    if(i!==T.idx){ T.idx=i; tVid.currentTime=want; var p=tVid.play(); if(p&&p.catch) p.catch(function(){}); }
+    else if(Math.abs(tVid.currentTime-want)>0.4){ tVid.currentTime=want; }
+    if(mu){ var sp=A.segs.some(function(g){ return t>=g[0] && t<=g[1]; }); mu.volume=sp?0.12:0.35; }
+    T.raf=requestAnimationFrame(tick);
+  }
+  /* ---- Export ---- */
+  var X={running:false,id:0,blob:null,ext:"webm"};
+  var xBtn=$("x-run"), xStop=$("x-stop"), xRes=$("x-res"), xZoom=$("x-zoom"), xBar=$("x-bar"), xMsg=$("x-msg"), xSave=$("x-save"), xSum=$("x-sum");
+  var prevSync3=window.__ckSync;
+  window.__ckSync=function(){
+    prevSync3();
+    if(!T.clips.length){ if(X.running) X.id++; X.blob=null; xSave.hidden=true; }
+    xBtn.disabled=!(state.video && state.voice) || X.running;
+  };
+  function pickMime(){
+    if(!window.MediaRecorder) return null;
+    var c=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+    for(var i=0;i<c.length;i++){ if(MediaRecorder.isTypeSupported(c[i])) return c[i]; }
+    return "";
+  }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+  xStop.addEventListener("click", function(){ X.id++; });
+  xBtn.addEventListener("click", async function(){
+    xMsg.textContent=""; xSave.hidden=true; X.blob=null; xSum.textContent="";
+    if(!T.clips.length){ xMsg.textContent="আগে “টাইমলাইন বানান” চাপুন।"; return; }
+    var mime=pickMime();
+    if(mime===null || !HTMLCanvasElement.prototype.captureStream){ xMsg.textContent="এই ব্রাউজারে Export চলবে না। Chrome ব্যবহার করুন।"; return; }
+    stopPrev();
+    var W=xRes.value==="1080"?1920:1280, H=W===1920?1080:720;
+    var id=++X.id; X.running=true; xBtn.disabled=true; xStop.hidden=false; xBar.max=A.dur; xBar.value=0; xBar.style.display="block";
+    var cvs=document.createElement("canvas"); cvs.width=W; cvs.height=H;
+    var g=cvs.getContext("2d"); g.fillStyle="#000"; g.fillRect(0,0,W,H);
+    var ev=document.createElement("video"); ev.muted=true; ev.playsInline=true; ev.src=urls.video;
+    ev.style.cssText="position:fixed;left:-9999px;width:2px;height:2px"; document.body.appendChild(ev);
+    var ac=new (window.AudioContext||window.webkitAudioContext)(), dest=ac.createMediaStreamDestination();
+    var evo=new Audio(urls.voice), emu=null, mg=null, wl=null, rec=null, chunks=[];
+    try{
+      ac.createMediaElementSource(evo).connect(dest);
+      if(state.music && urls.music){ emu=new Audio(urls.music); emu.loop=true; mg=ac.createGain(); mg.gain.value=0.35; ac.createMediaElementSource(emu).connect(mg); mg.connect(dest); }
+      await new Promise(function(res,rej){ if(ev.readyState>=2) return res(); ev.onloadeddata=res; ev.onerror=function(){ rej(new Error("video")); }; });
+      await ac.resume();
+      var stream=cvs.captureStream(30);
+      dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); });
+      var opts={videoBitsPerSecond:W===1920?8000000:5000000, audioBitsPerSecond:128000};
+      if(mime) opts.mimeType=mime;
+      rec=new MediaRecorder(stream,opts);
+      rec.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+      var stopped=new Promise(function(res){ rec.onstop=res; });
+      try{ if(navigator.wakeLock) wl=await navigator.wakeLock.request("screen"); }catch(e){}
+      rec.start(1000);
+      var idx=-1, zoom=xZoom.checked, vw=ev.videoWidth||16, vh=ev.videoHeight||9, base=Math.min(W/vw,H/vh);
+      var p=evo.play(); if(p && p.catch) p.catch(function(){});
+      if(emu){ var q=emu.play(); if(q && q.catch) q.catch(function(){}); }
+      await new Promise(function(resolve){
+        function frame(){
+          if(X.id!==id){ resolve(); return; }
+          var t=evo.currentTime, i=T.clips.length-1;
+          for(var j=0;j<T.clips.length;j++){ if(t>=T.clips[j].o && t<T.clips[j].o+T.clips[j].d){ i=j; break; } }
+          var c=T.clips[i], local=Math.min(Math.max(t-c.o,0),c.d), want=c.s+local;
+          if(i!==idx){ idx=i; ev.currentTime=want; var pp=ev.play(); if(pp && pp.catch) pp.catch(function(){}); }
+          else if(Math.abs(ev.currentTime-want)>0.4){ ev.currentTime=want; }
+          if(ev.readyState>=2 && !ev.seeking){
+            var z=1; if(zoom){ var pr=c.d>0?local/c.d:0; z=(i%2)?1.07-0.07*pr:1+0.07*pr; }
+            var sw=vw*base*z, sh=vh*base*z;
+            g.fillStyle="#000"; g.fillRect(0,0,W,H); g.drawImage(ev,(W-sw)/2,(H-sh)/2,sw,sh);
+          }
+          if(mg){ var sp=A.segs.some(function(s){ return t>=s[0] && t<=s[1]; }); mg.gain.setTargetAtTime(sp?0.12:0.35,ac.currentTime,0.15); }
+          xBar.value=t; xSum.textContent="Export চলছে: "+tm(t)+" / "+tm(A.dur);
+          if(evo.ended || t>=A.dur-0.05){ resolve(); return; }
+          requestAnimationFrame(frame);
+        }
+        frame();
+      });
+      if(X.id===id){
+        await sleep(400);
+        rec.stop(); await stopped;
+        var type=(rec.mimeType||mime||"video/webm").split(";")[0];
+        X.blob=new Blob(chunks,{type:type}); X.ext=/mp4/.test(type)?"mp4":"webm";
+        xSum.textContent="Export শেষ। ফাইল "+X.ext.toUpperCase()+", "+bn((X.blob.size/1048576).toFixed(1))+" MB।";
+        xSave.textContent="ডাউনলোড ("+X.ext.toUpperCase()+")"; xSave.hidden=false;
+      } else {
+        xSum.textContent="Export বাতিল হয়েছে।";
+      }
+    }catch(e){
+      xMsg.textContent="Export করা যায়নি। 720p দিয়ে আবার চেষ্টা করুন।"; xSum.textContent="";
+    }finally{
+      try{ if(rec && rec.state!=="inactive") rec.stop(); }catch(e){}
+      evo.pause(); if(emu) emu.pause(); ev.remove();
+      try{ ac.close(); }catch(e){}
+      try{ if(wl) wl.release(); }catch(e){}
+      X.running=false; xStop.hidden=true; xBar.style.display="none";
+      xBtn.disabled=!(state.video && state.voice);
+    }
+  });
+  xSave.addEventListener("click", async function(){
+    if(!X.blob) return;
+    var name="cinekotha-video."+X.ext;
+    try{
+      var dl=(window.claude && window.claude.use) ? await window.claude.use("downloads") : null;
+      if(dl){ await dl.save({filename:name,data:X.blob}); xMsg.textContent="সংরক্ষণ হয়েছে।"; return; }
+    }catch(e){
+      if(e && e.code==="declined") return;
+      if(e && e.code==="host_unavailable"){ xMsg.textContent="এই অ্যাপে ফাইল সেভ হচ্ছে না। ব্রাউজারে (Chrome) পেজ খুলে চেষ্টা করুন।"; return; }
+    }
+    var a=document.createElement("a"); a.href=URL.createObjectURL(X.blob); a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
+  });
+  draw();
+  update();
+})();
+</script>
+</body>
+</html>
